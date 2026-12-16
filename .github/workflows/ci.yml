@@ -2,9 +2,9 @@ name: Check and publish
 
 on:
   pull_request:
-    branches: [master]
+    branches: [async]
   push:
-    branches: [master]
+    branches: [async]
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
       - run: make build
 
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/async'
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -38,7 +38,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
-          image="ghcr.io/${REPOSITORY,,}"
+          image="ghcr.io/${REPOSITORY,,}-async"
           docker build --label "org.opencontainers.image.source=$SOURCE_URL" \
             -t "$image:latest" -t "$image:$GITHUB_SHA" .
           echo "IMAGE=$image" >> "$GITHUB_ENV"

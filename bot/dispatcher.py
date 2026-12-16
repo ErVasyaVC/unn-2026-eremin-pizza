@@ -7,15 +7,15 @@ from .messenger import Update
 class Handler(Protocol):
     def can_handle(self, update: Update) -> bool: ...
 
-    def handle(self, update: Update) -> None: ...
+    async def handle(self, update: Update) -> None: ...
 
 
 class Dispatcher:
     def __init__(self, handlers: Sequence[Handler]) -> None:
         self.handlers = tuple(handlers)
 
-    def dispatch(self, update: Update) -> None:
+    async def dispatch(self, update: Update) -> None:
         for handler in self.handlers:
             if handler.can_handle(update):
-                handler.handle(update)
+                await handler.handle(update)
                 return

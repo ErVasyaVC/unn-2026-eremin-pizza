@@ -1,5 +1,5 @@
 PYTHON ?= python3
-IMAGE ?= telegram-pizza-bot
+IMAGE ?= telegram-pizza-bot-async
 
 .PHONY: install run env test format format-fix lint lint-fix typecheck check build
 install:

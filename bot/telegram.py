@@ -1,3 +1,4 @@
+import asyncio
 import json
 from typing import NotRequired, TypedDict, cast
 from urllib.error import HTTPError, URLError
@@ -71,10 +72,11 @@ class TelegramMessenger:
             )
         return payload["result"]
 
-    def get_updates(self, offset: int) -> list[Update]:
+    async def get_updates(self, offset: int) -> list[Update]:
         updates = cast(
             list[TelegramUpdate],
-            self._request(
+            await asyncio.to_thread(
+                self._request,
                 "getUpdates",
                 offset=offset,
                 timeout=30,
@@ -103,7 +105,7 @@ class TelegramMessenger:
             )
         return None
 
-    def send_message(
+    async def send_message(
         self, chat_id: int, text: str, options: dict[str, str] | None = None
     ) -> None:
         params: dict[str, int | str] = {"chat_id": chat_id, "text": text}
@@ -117,10 +119,14 @@ class TelegramMessenger:
                 },
                 ensure_ascii=False,
             )
-        self._request("sendMessage", **params)
+        await asyncio.to_thread(self._request, "sendMessage", **params)
 
-    def delete_message(self, chat_id: int, message_id: int) -> None:
-        self._request("deleteMessage", chat_id=chat_id, message_id=message_id)
+    async def delete_message(self, chat_id: int, message_id: int) -> None:
+        await asyncio.to_thread(
+            self._request, "deleteMessage", chat_id=chat_id, message_id=message_id
+        )
 
-    def answer_callback(self, callback_id: str) -> None:
-        self._request("answerCallbackQuery", callback_query_id=callback_id)
+    async def answer_callback(self, callback_id: str) -> None:
+        await asyncio.to_thread(
+            self._request, "answerCallbackQuery", callback_query_id=callback_id
+        )

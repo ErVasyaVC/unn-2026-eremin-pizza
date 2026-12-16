@@ -1,5 +1,5 @@
+import asyncio
 import logging
-from time import sleep
 
 from .config import load_settings
 from .dispatcher import Dispatcher
@@ -29,7 +29,7 @@ def build_dispatcher(messenger: Messenger, storage: OrderStorage) -> Dispatcher:
     )
 
 
-def main() -> None:
+async def run() -> None:
     logging.basicConfig(level=logging.INFO)
     try:
         base_url, token, database = load_settings()
@@ -43,12 +43,19 @@ def main() -> None:
     try:
         while True:
             try:
-                polling.poll_once()
+                await polling.poll_once()
             except TelegramError as error:
                 if not error.retryable:
                     raise SystemExit(str(error)) from None
                 logging.warning("%s. Повтор через 5 секунд", error)
-                sleep(5)
+                await asyncio.sleep(5)
+    finally:
+        await polling.close()
+
+
+def main() -> None:
+    try:
+        asyncio.run(run())
     except KeyboardInterrupt:
         logging.info("Бот заказа пиццы остановлен")
 

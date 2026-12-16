@@ -1,6 +1,7 @@
 from ..catalog import PIZZAS, SIZES
 from ..messenger import Callback, Messenger, Update
 from ..order import Order, OrderStorage
+from .callback_response import respond_to_callback
 
 
 class PizzaHandler:
@@ -11,12 +12,12 @@ class PizzaHandler:
     def can_handle(self, update: Update) -> bool:
         return isinstance(update.event, Callback) and update.event.data in PIZZAS
 
-    def handle(self, update: Update) -> None:
+    async def handle(self, update: Update) -> None:
         event = update.event
         assert isinstance(event, Callback)
         order = self.storage.get(event.user_id)
         if order is not None and order.pizza is None:
-            self.messenger.delete_message(event.chat_id, event.message_id)
-            self.messenger.send_message(event.chat_id, "Выберите размер", SIZES)
+            await respond_to_callback(self.messenger, event, "Выберите размер", SIZES)
             self.storage.save(event.user_id, Order(pizza=event.data))
-        self.messenger.answer_callback(event.id)
+            return
+        await self.messenger.answer_callback(event.id)

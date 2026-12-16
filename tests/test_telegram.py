@@ -1,7 +1,7 @@
 import json
 from io import BytesIO
-from unittest import TestCase
-from unittest.mock import Mock, patch
+from unittest import IsolatedAsyncioTestCase
+from unittest.mock import AsyncMock, patch
 from urllib.parse import parse_qs
 
 from bot.long_polling import LongPolling
@@ -9,10 +9,10 @@ from bot.messenger import Callback, Update
 from bot.telegram import TelegramMessenger
 
 
-class TelegramTests(TestCase):
-    def test_polling_wire_format_and_offset(self) -> None:
+class TelegramTests(IsolatedAsyncioTestCase):
+    async def test_polling_wire_format_and_offset(self) -> None:
         messenger = TelegramMessenger("http://localhost:8080/api/", "test")
-        dispatcher = Mock()
+        dispatcher = AsyncMock()
         polling = LongPolling(messenger, dispatcher)
         first_response = {
             "ok": True,
@@ -36,8 +36,9 @@ class TelegramTests(TestCase):
                 BytesIO(b'{"ok":true,"result":[]}'),
             ],
         ) as urlopen:
-            polling.poll_once()
-            polling.poll_once()
+            await polling.poll_once()
+            await polling.poll_once()
+            await polling.close()
 
         dispatcher.dispatch.assert_called_once_with(
             Update(42, Callback("press", 10, 30, 20, "cola"))
@@ -56,12 +57,12 @@ class TelegramTests(TestCase):
                 json.loads(params["allowed_updates"][0]), ["message", "callback_query"]
             )
 
-    def test_keyboard_serialization(self) -> None:
+    async def test_keyboard_serialization(self) -> None:
         messenger = TelegramMessenger("http://localhost", "test")
         with patch(
             "bot.telegram.urlopen", return_value=BytesIO(b'{"ok":true,"result":{}}')
         ) as request:
-            messenger.send_message(1, "Напиток", {"none": "Без напитка"})
+            await messenger.send_message(1, "Напиток", {"none": "Без напитка"})
         params = parse_qs(request.call_args.args[0].data.decode())
         self.assertEqual(params["chat_id"], ["1"])
         self.assertEqual(
