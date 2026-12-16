@@ -16,7 +16,7 @@ make build
 docker run --rm --env-file .env -v pizza-orders:/app/data telegram-pizza-bot-async
 ```
 
-Именованный том сохраняет SQLite при пересоздании контейнера. Для опубликованного образа подставьте `ghcr.io/ervasyavc/unn-2026-eremin-pizza-async:latest` вместо `telegram-pizza-bot-async`.
+Именованный том сохраняет SQLite при пересоздании контейнера. Для опубликованного образа подставьте `ghcr.io/ervasyavc/unn-2026-eremin-pizza:async` вместо `telegram-pizza-bot-async`.
 
 ## Архитектура и проверки
 

@@ -38,14 +38,14 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
-          image="ghcr.io/${REPOSITORY,,}-async"
+          image="ghcr.io/${REPOSITORY,,}"
           docker build --label "org.opencontainers.image.source=$SOURCE_URL" \
-            -t "$image:latest" -t "$image:$GITHUB_SHA" .
+            -t "$image:async" -t "$image:async-$GITHUB_SHA" .
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Publish to GHCR
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "$IMAGE:$GITHUB_SHA"
-          docker push "$IMAGE:latest"
+          docker push "$IMAGE:async-$GITHUB_SHA"
+          docker push "$IMAGE:async"
