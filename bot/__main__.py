@@ -3,9 +3,30 @@ from time import sleep
 
 from .config import load_settings
 from .dispatcher import Dispatcher
+from .handlers.drink import DrinkHandler
+from .handlers.ignore import IgnoreHandler
+from .handlers.pizza import PizzaHandler
+from .handlers.size import SizeHandler
+from .handlers.start import StartHandler
+from .handlers.unknown_callback import UnknownCallbackHandler
 from .long_polling import LongPolling
+from .messenger import Messenger
+from .order import OrderStorage
 from .sqlite_storage import SQLiteStorage
 from .telegram import TelegramError, TelegramMessenger
+
+
+def build_dispatcher(messenger: Messenger, storage: OrderStorage) -> Dispatcher:
+    return Dispatcher(
+        [
+            StartHandler(messenger, storage),
+            PizzaHandler(messenger, storage),
+            SizeHandler(messenger, storage),
+            DrinkHandler(messenger, storage),
+            UnknownCallbackHandler(messenger),
+            IgnoreHandler(),
+        ]
+    )
 
 
 def main() -> None:
@@ -16,7 +37,7 @@ def main() -> None:
         raise SystemExit(str(error)) from None
 
     messenger = TelegramMessenger(base_url, token)
-    dispatcher = Dispatcher(messenger, SQLiteStorage(database))
+    dispatcher = build_dispatcher(messenger, SQLiteStorage(database))
     polling = LongPolling(messenger, dispatcher)
     logging.info("Бот заказа пиццы запущен")
     try:

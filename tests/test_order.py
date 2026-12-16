@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, call
 
-from bot.dispatcher import DRINKS, PIZZAS, SIZES, Dispatcher
+from bot.__main__ import build_dispatcher
+from bot.catalog import DRINKS, PIZZAS, SIZES
 from bot.messenger import Callback, Message, Messenger, Update
 from bot.order import Order
 from bot.sqlite_storage import SQLiteStorage
@@ -16,7 +17,7 @@ class OrderTests(TestCase):
         self.path = Path(folder) / "orders.sqlite3"
         self.storage = SQLiteStorage(self.path)
         self.messenger = Mock(spec=Messenger)
-        self.dispatcher = Dispatcher(self.messenger, self.storage)
+        self.dispatcher = build_dispatcher(self.messenger, self.storage)
 
     def start(self, user: int = 3, text: str = "/start") -> None:
         self.dispatcher.dispatch(Update(1, Message(10, user, text)))
@@ -63,7 +64,7 @@ class OrderTests(TestCase):
         self.press("margherita")
         self.start(4)
         self.press("pepperoni", 4)
-        self.dispatcher = Dispatcher(self.messenger, SQLiteStorage(self.path))
+        self.dispatcher = build_dispatcher(self.messenger, SQLiteStorage(self.path))
         self.press("small")
         self.assertEqual(self.storage.get(3), Order("margherita", "small"))
         self.assertEqual(self.storage.get(4), Order("pepperoni"))

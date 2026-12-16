@@ -1,3 +1,5 @@
 **
 !bot/
 !bot/*.py
+!bot/handlers/
+!bot/handlers/*.py
